@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Books</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-card">
+        <h1>📚 Manage Books</h1>
+
+        <div class="form-section">
+            <h3>Add Book</h3>
+            <input id="title" placeholder="Title" />
+            <input id="author" placeholder="Author" />
+            <button onclick="addBook()">Add</button>
+        </div>
+
+        <div class="list-section">
+            <h3>All Books</h3>
+            <ul id="bookList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const bookList = document.getElementById('bookList');
+
+        async function fetchBooks() {
+            const res = await fetch('/books');
+            const books = await res.json();
+
+            bookList.innerHTML = '';
+            books.forEach(book => {
+                const li = document.createElement('li');
+                li.className = 'card';
+                li.innerHTML = `
+                    <h4>${book.title}</h4>
+                    <p>Author: ${book.author}</p>
+                    <button onclick="deleteBook(${book.id})">Delete</button>
+                `;
+                bookList.appendChild(li);
+            });
+        }
+
+        async function addBook() {
+            const title = document.getElementById('title').value;
+            const author = document.getElementById('author').value;
+
+            await fetch('/books', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, author })
+            });
+
+            document.getElementById('title').value = '';
+            document.getElementById('author').value = '';
+            fetchBooks();
+        }
+
+        async function deleteBook(id) {
+            await fetch(`/books/${id}`, { method: 'DELETE' });
+            fetchBooks();
+        }
+
+        fetchBooks();
+    </script>
+</body>
+</html>
